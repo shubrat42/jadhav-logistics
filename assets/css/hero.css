@@ -1,0 +1,422 @@
+/* ==========================================================================
+   Jadhav Logistics — scroll-driven freight hero
+   Faithful to the approved KV hero spec: units, layers, strip and mapping.
+   Loaded only on the home page, after site.css (fonts live in site.css).
+   ========================================================================== */
+
+.track {
+  --u: min(calc(100vw / 1440), calc(100vh / 960));
+  --giant: #e9e9e9;
+  position: relative;
+  background: #fff;
+  height: 100vh; /* JS overwrites this with (1 + A + B) x viewport */
+}
+
+/* ---------- Nav: absolute at the top of the track, scrolls away ---------- */
+.hero-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: calc(30 * var(--u)) calc(40 * var(--u));
+}
+
+.hero-mark {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: calc(30 * var(--u));
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.hero-nav-right {
+  display: flex;
+  align-items: center;
+  gap: calc(30 * var(--u));
+}
+
+.hero-nav-link {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: calc(11 * var(--u));
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.hero-nav-link:hover {
+  color: var(--cobalt);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.pill--hero {
+  font-size: calc(10 * var(--u));
+  padding: calc(11 * var(--u)) calc(18 * var(--u));
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pill--hero:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ---------- Scene: one sticky viewport ---------- */
+.scene {
+  --ph: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  /* White above, band below the final edge. Only matters where the clip
+     does not cover the screen (narrow / portrait framing). */
+  background: linear-gradient(
+    to bottom,
+    #fff 0,
+    #fff var(--edge-px, 50vh),
+    #111 var(--edge-px, 50vh),
+    #111 100%
+  );
+}
+
+/* Layer 1: the clip. Never drawn or moved in code; never played, only scrubbed.
+   No opacity transitions on the video. */
+.clip {
+  position: absolute;
+  display: block;
+  left: 0;
+  top: 0;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  object-fit: cover;
+  background: #fff;
+  z-index: 1;
+}
+
+/* Layer 2: giant letters. Darken blend: shows only where the clip is white. */
+.giant {
+  position: absolute;
+  left: 0;
+  bottom: var(--edge-px, 50vh);
+  z-index: 2;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(330 * var(--u));
+  line-height: 0.8;
+  letter-spacing: 0;
+  color: var(--giant);
+  white-space: nowrap;
+  mix-blend-mode: darken;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+/* Layer 3: speed readout. Shows once the truck has settled. */
+.readout {
+  position: absolute;
+  left: calc(26 * var(--u));
+  top: calc(52 * var(--u));
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: calc(10.5 * var(--u));
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  opacity: var(--ph, 0);
+  transition: opacity 0.35s linear;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layer 4: band from --edge-px to the bottom (holds strip + pill).
+   No fill of its own: the clip's band and the scene background paint #111. */
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--edge-px, 50vh);
+  bottom: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- The strip (dark band, slides left) ---------- */
+.strip {
+  position: absolute;
+  left: 0;
+  top: calc(76 * var(--u));
+  display: flex;
+  align-items: flex-start;
+  gap: calc(120 * var(--u));
+  /* Trailing pad of 55vw keeps the spec's travel (strip width + 0.45vw)
+     landing with the strip fully clear of the viewport at r = 1. */
+  padding-right: 55vw;
+  width: max-content;
+  color: #fff;
+  will-change: transform;
+}
+
+.lead {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(64 * var(--u));
+  flex: none;
+}
+
+.lead-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(64 * var(--u));
+  line-height: 0.98;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.lead-title .accent {
+  color: var(--cobalt);
+}
+
+.lead-copy {
+  flex: none;
+  width: calc(250 * var(--u));
+  padding-top: calc(8 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+}
+
+.lead-copy p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(12 * var(--u));
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.cards {
+  display: flex;
+  align-items: flex-start;
+  flex: none;
+}
+
+.card {
+  box-sizing: border-box;
+  flex: none;
+  width: calc(270 * var(--u));
+  padding: 0 calc(30 * var(--u));
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.card:first-child {
+  border-left: 0;
+}
+
+.card-icon {
+  display: block;
+  width: calc(38 * var(--u));
+  height: calc(38 * var(--u));
+  color: #fff;
+}
+
+.card-title {
+  margin: calc(20 * var(--u)) 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(26 * var(--u));
+  line-height: 1.02;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.card-body {
+  margin: calc(12 * var(--u)) 0 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: calc(12.4 * var(--u));
+  line-height: 1.52;
+}
+
+/* Card reveal: white up to (s - 34%), cobalt at (s - 6%), transparent at (s + 26%).
+   --s is written per card by JS while the strip travels. */
+.card-title,
+.card-body {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    #fff 0%,
+    #fff calc(var(--s, -40%) - 34%),
+    #2f63ff calc(var(--s, -40%) - 6%),
+    rgba(255, 255, 255, 0) calc(var(--s, -40%) + 26%),
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* "Our services" outline pill: centred, 36u from the bottom; fades and rises 24px in. */
+.hero-pill {
+  position: absolute;
+  left: 50%;
+  bottom: calc(36 * var(--u));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(12 * var(--u)) calc(22 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: calc(10 * var(--u));
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: #fff;
+  opacity: var(--ph, 0);
+  transform: translate(-50%, calc(24px * (1 - var(--ph, 0))));
+  transition: opacity 0.45s linear, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.scene.is-settled .hero-pill {
+  pointer-events: auto;
+}
+
+.hero-pill:hover,
+.hero-pill:focus-visible {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ink);
+}
+
+/* Recorder mode: no smooth scroll, no transitions, deterministic frames. */
+html.is-rec {
+  scroll-behavior: auto;
+}
+
+html.is-rec *,
+html.is-rec *::before,
+html.is-rec *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ---------- Phones (below 768px, or any portrait screen) ---------- */
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .track {
+    --u: min(calc(100vw / 430), 1.4px);
+  }
+
+  .hero-nav {
+    padding: calc(24 * var(--u)) 20px;
+  }
+
+  .hero-nav-right {
+    gap: calc(14 * var(--u));
+  }
+
+  .hero-follow {
+    display: none; /* nav hides "Follow" */
+  }
+
+  .giant {
+    font-size: calc(180 * var(--u));
+  }
+
+  .readout {
+    left: 20px;
+    top: 22px;
+    font-size: 11px;
+  }
+
+  .strip {
+    top: calc(44 * var(--u));
+    gap: calc(56 * var(--u));
+    padding-left: 22px;
+    padding-right: 55vw;
+  }
+
+  .lead {
+    flex-direction: column;
+    gap: calc(20 * var(--u));
+  }
+
+  .lead-title {
+    font-size: calc(46 * var(--u));
+  }
+
+  .lead-copy {
+    width: calc(300 * var(--u));
+    padding-top: 0;
+    gap: calc(10 * var(--u));
+  }
+
+  .lead-copy p {
+    font-size: calc(13 * var(--u));
+  }
+
+  .card {
+    width: calc(250 * var(--u));
+  }
+
+  .card-title {
+    font-size: calc(26 * var(--u));
+  }
+
+  .card-body {
+    font-size: calc(13 * var(--u));
+  }
+}
